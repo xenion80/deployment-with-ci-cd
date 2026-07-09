@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Week8Application implements CommandLineRunner {
 
-	private final DataService dataService;
+//	private final DataService dataService;
 	@Value("${my.variable}")
 	private String myvariable;
 
@@ -21,7 +21,8 @@ public class Week8Application implements CommandLineRunner {
 	@Override
 	public void run(String... args) throws Exception {
 		System.out.println("my variable "+myvariable);
-		System.out.println("The data is:"+dataService.getData());
+		System.out.println(System.getenv("DB_HOST_URL"));
+//		System.out.println("The data is:"+dataService.getData());
 
 	}
 }
