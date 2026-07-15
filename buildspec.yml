@@ -7,12 +7,21 @@ phases:
 
   build:
     commands:
-      - echo Building, testing and packaging the application...
+      - echo Building and packaging the application...
       - mvn package -DskipTests
 
   post_build:
     commands:
-      - echo Build, testing and packaging completed.
+      - echo Uploading application artifact to S3...
+      - JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*.original" | head -n 1)
+      - VERSION_LABEL="build-${CODEBUILD_BUILD_NUMBER}-$(date +%Y%m%d%H%M%S)"
+      - S3_KEY="deployments/${VERSION_LABEL}.jar"
+      - aws s3 cp "$JAR_FILE" "s3://spring-servicek-deployments-680486334850/$S3_KEY"
+      - echo Creating Elastic Beanstalk application version...
+      - aws elasticbeanstalk create-application-version --application-name "spring-servicek" --version-label "$VERSION_LABEL" --source-bundle S3Bucket="spring-servicek-deployments-680486334850",S3Key="$S3_KEY" --region ap-south-2
+      - echo Deploying to Elastic Beanstalk...
+      - aws elasticbeanstalk update-environment --environment-name "Spring-servicek-env" --version-label "$VERSION_LABEL" --region ap-south-2
+      - echo Deployment initiated successfully.
 
 artifacts:
   files:
